@@ -1,5 +1,5 @@
 // Version bei jeder Änderung hochzählen -> alte Caches werden gelöscht
-const CACHE="vier-gewinnt-v5";
+const CACHE="vier-gewinnt-v6";
 const FILES=["./","./index.html","./manifest.webmanifest","./icon.svg","./icon-180.png"];
 
 self.addEventListener("install",e=>{
@@ -10,7 +10,7 @@ self.addEventListener("install",e=>{
 self.addEventListener("activate",e=>{
   e.waitUntil(
     caches.keys()
-      .then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))
+      .then(keys=>Promise.all(keys.filter(k=>/^vier-gewinnt-v\d+$/.test(k)&&k!==CACHE).map(k=>caches.delete(k))))
       .then(()=>self.clients.claim())
   );
 });
@@ -20,12 +20,18 @@ self.addEventListener("fetch",e=>{
   const req=e.request;
   if(req.method!=="GET") return;
   const url=new URL(req.url);
-  if(url.origin!==location.origin) return; // PeerJS (unpkg) etc. nicht anfassen
+  if(!url.href.startsWith(self.registration.scope)) return; // PeerJS (unpkg) etc. nicht anfassen
   e.respondWith(
     fetch(req).then(res=>{
+      if(!res.ok) return res;
       const copy=res.clone();
-      caches.open(CACHE).then(c=>c.put(req,copy));
+      caches.open(CACHE).then(c=>c.put(req,copy)).catch(()=>{});
       return res;
-    }).catch(()=>caches.match(req).then(r=>r||caches.match("./index.html")))
+    }).catch(()=>caches.open(CACHE).then(async cache=>{
+      const hit=await cache.match(req);
+      if(hit) return hit;
+      if(req.mode==="navigate") return (await cache.match("./index.html"))||Response.error();
+      return Response.error();
+    }))
   );
 });
