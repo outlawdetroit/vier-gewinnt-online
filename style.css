@@ -35,7 +35,7 @@ p,em,footer,#caption,label{color:var(--muted);font-size:14px;font-style:normal}
 b{display:block;font-size:28px;margin-bottom:10px}
 .modes span,em{display:block;margin-top:6px;font-size:12px;font-weight:500;line-height:1.4}
 .modes button:not(.primary) span{color:var(--muted)}
-footer{margin-top:24px;font-size:13px;border-top:1px solid var(--edge)}
+footer{margin-top:24px;text-align:center;font-size:12px}
 summary{padding:12px 0}
 ul,ol{padding-left:22px;margin-top:0}
 li{margin-bottom:7px}
