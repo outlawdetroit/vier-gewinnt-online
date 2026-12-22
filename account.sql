@@ -118,4 +118,15 @@ begin
 end $$;
 revoke all on function public.vg_account(text,jsonb) from public,anon;
 grant execute on function public.vg_account(text,jsonb) to authenticated;
+create schema vg_internal;
+revoke all on schema vg_internal from public,anon,authenticated;
+grant usage on schema vg_internal to authenticated;
+alter view vg.ranked set (security_invoker=true);
+alter function public.vg_account(text,jsonb) set schema vg_internal;
+create function public.vg_account(action text,payload jsonb default '{}')
+returns jsonb language sql security invoker set search_path='' as $$
+ select vg_internal.vg_account(action,payload)
+$$;
+revoke all on function public.vg_account(text,jsonb) from public,anon;
+grant execute on function public.vg_account(text,jsonb) to authenticated;
 commit;
