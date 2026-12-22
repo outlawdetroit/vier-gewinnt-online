@@ -86,3 +86,16 @@ dialog h2:first-child{margin-top:8px}
 #status{margin-bottom:8px}
 #clock{position:relative}
 #seconds{font-variant-numeric:tabular-nums}
+
+#dismiss{float:right;min-height:36px;padding:2px 12px;font-size:22px}
+#accountTitle{margin:4px 0 16px}
+#summary{padding:16px;background:linear-gradient(130deg,#363487,#5559dd);border-radius:18px;color:white;white-space:pre-line;font-size:14px;line-height:1.75}
+#cloud nav button{padding:9px 3px;font-size:14px}
+#cloud nav button[aria-pressed=true]{background:var(--accent);color:white}
+#cloud section,#feedback,#past,#contacts{overflow-wrap:anywhere}
+#cloud p{margin:12px 0}
+#feedback{font-weight:600;color:var(--ink)}
+#contacts article{padding:14px 0;border-bottom:1px solid var(--edge)}
+#contacts button{font-size:13px;margin:6px 6px 0 0;padding:8px}
+#friendForm input{flex:2;margin:0}
+#past li,#leaders li{font-size:14px;margin:10px 0}

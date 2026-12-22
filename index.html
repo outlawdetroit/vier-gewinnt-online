@@ -19,10 +19,11 @@
 </header>
 <section id="home">
   <div class="hero">
-    <div><small>DEIN PROFIL</small><h1 id="welcome"></h1><p id="record"></p>
+    <div><small id="identity">GAST</small><h1 id="welcome"></h1><p id="record"></p>
     <button id="stats">Rangliste & Erfolge →</button></div>
     <div id="mini" aria-hidden="true"></div>
   </div>
+  <button class="wide" id="account">Konto erstellen oder anmelden →</button>
   <h2>Wie möchtest du spielen?</h2>
   <div class="modes">
     <button id="bot" class="primary"><b>🤖</b>Gegen Bot<span>Vier Stufen · offline</span></button>
@@ -82,8 +83,59 @@
     <ol id="ranking"></ol>
   </section>
 </dialog>
+<dialog id="cloud" aria-labelledby="accountTitle">
+  <button id="dismiss" aria-label="Schließen">×</button>
+  <h2 id="accountTitle">Dein Spielkonto</h2>
+  <div id="authView" hidden>
+    <p>Spiele kostenlos als Gast oder speichere deine Bilanz auf mehreren Geräten. Deine bisherigen Gastspiele bleiben auf diesem Gerät.</p>
+    <form id="loginForm">
+      <label>E-Mail<input type="email" id="email" autocomplete="email" required></label>
+      <label>Passwort<input type="password" id="password" autocomplete="current-password" required></label>
+      <div class="row"><button class="primary" type="submit">Anmelden</button><button type="button" id="signup">Registrieren</button></div>
+    </form>
+    <button class="wide" id="google" hidden>Mit Google anmelden</button>
+    <button class="wide" id="forgot">Passwort vergessen?</button>
+    <p>Supabase verarbeitet Anmeldung, Profil, Spielbilanz und Freundschaften. Deine E-Mail ist für andere Spieler unsichtbar.</p>
+  </div>
+  <form id="recovery" hidden>
+    <label>Neues Passwort<input type="password" id="newPassword" autocomplete="new-password" minlength="8" required></label>
+    <button class="primary wide">Passwort speichern</button>
+  </form>
+  <section id="signed" hidden>
+    <div id="cloudTabs" hidden>
+      <div id="summary"></div>
+      <nav class="row"><button id="tabMe">Profil</button><button id="tabFriends">Freunde</button><button id="tabTop">Weltrang</button></nav>
+    </div>
+    <section id="mePane">
+      <form id="profileForm">
+        <label>Spielername<input id="handle" required minlength="2" maxlength="20" autocomplete="off"></label>
+        <label>Profilbild<select id="portrait"></select></label>
+        <label><input id="listed" type="checkbox"> Öffentlich in der Weltrangliste anzeigen</label>
+        <p>Auch privat bist du über deinen genauen Spielernamen erreichbar. Freunde sehen deinen Online-Status. Gegner sehen Namen und Avatar.</p>
+        <button class="primary wide">Profil speichern</button>
+      </form>
+      <div id="past"></div>
+    </section>
+    <section id="friendsPane" hidden>
+      <form id="friendForm" class="row"><input id="friendName" aria-label="Spielername" placeholder="Genauer Name" required maxlength="20"><button>Anfragen</button></form>
+      <div id="contacts"></div>
+    </section>
+    <section id="topPane" hidden>
+      <p>Top 100 · 3 Punkte für einen Sieg, 1 für ein Remis. Nur übereinstimmende Ergebnisse zweier angemeldeter Online-Spieler zählen.</p>
+      <ol id="leaders"></ol>
+    </section>
+    <button class="wide" id="logout">Abmelden</button>
+  </section>
+  <p id="feedback" role="status"></p>
+</dialog>
 <footer>
-  <details open><summary>Versionsverlauf · 2.0.0</summary>
+  <details open><summary>Versionsverlauf · 2.1.0</summary>
+  <ul>
+    <li>Freiwilliges Spielkonto mit geräteübergreifender Bilanz, Siegquote, Serien, Verlauf und Level.</li>
+    <li>Freunde per Namen hinzufügen, Online-Status sehen und direkt zum Duell einladen.</li>
+    <li>Öffentliche Weltrangliste für bestätigte Online-Ergebnisse. Dein Profil startet privat.</li>
+  </ul></details>
+  <details><summary>Version 2.0.0</summary>
   <ul>
     <li>Offline gegen vier Bot-Stärken oder zu zweit am selben Gerät spielen.</li>
     <li>Best of 3 und 5, Blitzduelle, wechselnder Start und eine tägliche Aufgabe.</li>
@@ -105,9 +157,11 @@
 </footer>
 </main>
 <script src="engine.js"></script>
+<script src="account-config.js"></script>
 <script src="game.js"></script>
 <script>
 const TURN_KEY="e641de1ed12311c8f6df297d641c7ce142ae";
 </script>
 <script src="online.js"></script>
+<script src="account.js"></script>
 </body></html>

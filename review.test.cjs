@@ -34,14 +34,14 @@ const handlers={},deleted=[];
 const cache={match:async key=>key==="./index.html"?"HTML":undefined};
 vm.runInNewContext(fs.readFileSync("sw.js","utf8"),{
   self:{registration:{scope:"https://example.org/game/"},clients:{claim(){}},addEventListener:(k,f)=>handlers[k]=f},
-  caches:{open:async()=>cache,keys:async()=>["vier-gewinnt-v6","vier-gewinnt-v7","andere-app"],delete:k=>deleted.push(k)},
+  caches:{open:async()=>cache,keys:async()=>["vier-gewinnt-v7","vier-gewinnt-v8","andere-app"],delete:k=>deleted.push(k)},
   URL,Response,fetch:async()=>{throw Error("offline")}
 });
 (async()=>{
   let pending;
   handlers.activate({waitUntil:p=>pending=p});
   await pending;
-  assert.deepEqual(deleted,["vier-gewinnt-v6"]);
+  assert.deepEqual(deleted,["vier-gewinnt-v7"]);
   function offline(path,mode){
     let result;
     handlers.fetch({request:{method:"GET",url:"https://example.org/"+path,mode},respondWith:p=>result=p});

@@ -1,6 +1,6 @@
 // Version bei jeder Änderung hochzählen -> alte Caches werden gelöscht
-const CACHE="vier-gewinnt-v7";
-const FILES=["./","./index.html","./engine.js","./game.js","./online.js","./style.css","./manifest.webmanifest","./icon.svg","./icon-180.png"];
+const CACHE="vier-gewinnt-v8";
+const FILES=["./","./index.html","./engine.js","./account-config.js","./account.js","./game.js","./online.js","./style.css","./manifest.webmanifest","./icon.svg","./icon-180.png"];
 
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));
@@ -23,7 +23,7 @@ self.addEventListener("fetch",e=>{
   if(!url.href.startsWith(self.registration.scope)) return; // PeerJS (unpkg) etc. nicht anfassen
   e.respondWith(
     fetch(req).then(res=>{
-      if(!res.ok) return res;
+      if(!res.ok||url.searchParams.has("code")||url.searchParams.has("error")) return res;
       const copy=res.clone();
       caches.open(CACHE).then(c=>c.put(req,copy)).catch(()=>{});
       return res;
