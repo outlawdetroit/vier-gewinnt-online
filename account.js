@@ -11,6 +11,7 @@ const validUuid=s=>typeof s==="string"&&/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{
 function friendly(e){
   if(e.code==="23505") return "Dieser Spielername ist schon vergeben.";
   if(e.message==="unknown_player") return "Spielername nicht gefunden.";
+  if(e.code==="email_address_not_authorized") return "In der Testphase können sich nur Mitglieder des Projektteams registrieren.";
   if(e.code==="invalid_credentials") return "E-Mail oder Passwort stimmt nicht.";
   if(e.code==="email_not_confirmed") return "Bitte bestätige zuerst deine E-Mail.";
   if(e.code==="over_email_send_rate_limit") return "Zu viele Versuche. Bitte warte kurz.";
@@ -125,7 +126,7 @@ async function enter(session){
 async function init(){
   if(client) return;
   await library("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js");
-  client=window.supabase.createClient(cfg.url,cfg.key,{auth:{storageKey:storage,flowType:"pkce"}});
+  client=window.supabase.createClient(cfg.url,cfg.key,{auth:{storageKey:storage,flowType:"pkce",detectSessionInUrl:false}});
   client.auth.onAuthStateChange((event,s)=>{
     if(event==="PASSWORD_RECOVERY"){
       recovering=true;views();if(!$("cloud").open) $("cloud").showModal();
@@ -134,6 +135,17 @@ async function init(){
     if(event==="SIGNED_IN"&&s?.user.id!==userId&&!busy)
       setTimeout(()=>run(()=>enter(s)),0);
   });
+  const code=new URLSearchParams(location.search).get("code");
+  if(code){
+    const res=await client.auth.exchangeCodeForSession(code);
+    history.replaceState(null,"",location.pathname);
+    if(res.error||!res.data.session){
+      views();tell("Link ungültig oder abgelaufen. Bitte im ursprünglichen Browser neu anfordern.");return;
+    }
+    recovering=res.data.redirectType==="PASSWORD_RECOVERY";
+    await enter(res.data.session);
+    return;
+  }
   const {data:sessionInfo,error}=await client.auth.getSession();
   if(error) throw error;
   await enter(sessionInfo.session);
