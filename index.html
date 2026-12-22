@@ -1,23 +1,98 @@
 <!doctype html>
 <html lang="de">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#07111f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Vier Gewinnt"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><title>Vier Gewinnt Online</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#162d4c,#07111f 65%);color:#f4f7fb;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;display:flex;justify-content:center;padding:18px 14px 30px}.app{width:min(100%,480px)}h1{text-align:center;margin:10px 0 4px;font-size:30px;letter-spacing:-.8px}.sub{text-align:center;color:#a9bfd9;margin:0 0 20px}.panel{background:#101e31;border:1px solid #28415e;border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 10px 30px #0003}.status{text-align:center;font-weight:700;font-size:18px;min-height:26px;margin:4px 0 12px}.actions{display:flex;gap:9px;flex-wrap:wrap}.button{border:0;border-radius:13px;padding:13px 15px;font-weight:700;font-size:15px;background:#2563eb;color:white;cursor:pointer;flex:1}.button.secondary{background:#263950}.button:disabled{opacity:.45}.row{display:flex;gap:8px}.input{min-width:0;flex:1;background:#07111f;border:1px solid #38536e;border-radius:12px;color:white;padding:13px;font-size:16px;text-transform:uppercase;letter-spacing:3px;font-weight:800;text-align:center}.roomcode{font-size:34px;letter-spacing:6px;text-align:center;font-weight:800;margin:14px 0 4px}.small{color:#a9bfd9;font-size:13px;text-align:center;line-height:1.4}.board{background:#1662cf;border-radius:17px;padding:8px;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;box-shadow:inset 0 4px 8px #001b45}.cell{aspect-ratio:1;border-radius:50%;background:#07111f;box-shadow:inset 0 3px 7px #0008;display:flex;align-items:center;justify-content:center;cursor:pointer}.disc{width:86%;height:86%;border-radius:50%;box-shadow:inset 0 -4px 5px #0003,0 1px 3px #0003}.red{background:linear-gradient(145deg,#ff6565,#c51f35)}.yellow{background:linear-gradient(145deg,#ffe976,#e4a900)}.empty{background:transparent}.hide{display:none!important}.badge{display:inline-block;border-radius:999px;padding:5px 9px;background:#233a53;color:#d7e8fb;font-size:12px}.footer{text-align:center;color:#7790ac;font-size:12px;margin:16px 0}.turnrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.score{display:flex;justify-content:space-around;text-align:center;color:#b5c9df;font-size:13px}.score strong{display:block;font-size:23px;color:white}.divider{height:1px;background:#2a415a;margin:14px 0}
-.history{color:#c4d6eb;font-size:14px;line-height:1.55}
-.history summary{cursor:pointer;padding:10px 0;color:#e3efff;font-weight:600}
-.history .badge{margin-left:6px;vertical-align:middle}
-.history ul{padding-left:20px;margin:4px 0 12px}
-.history li+li{margin-top:6px}
-.history li::marker{color:#80b6ff}
-</style></head><body><main class="app"><h1>🔴 Vier Gewinnt 🟡</h1><p class="sub">Online · Privat · Werbefrei</p>
-<div class="panel" id="lobby"><div class="status">Spiel mit zwei iPhones</div><p class="small">Erstellt einen Raum oder tretet einem bestehenden Raum mit Code bei.</p><div class="actions"><button class="button" id="create">Raum erstellen</button></div><div class="roomcode hide" id="codeShow"></div><div class="divider"></div><div class="row"><input class="input" id="codeInput" placeholder="CODE" maxlength="5" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"><button class="button secondary" id="join">Beitreten</button></div><p class="small" id="lobbyMsg">Verbindung wird über Peer-to-Peer aufgebaut.</p></div>
-<div class="panel hide" id="game"><div class="turnrow"><span class="badge" id="role">Du: 🔴</span><span class="badge" id="conn">Verbunden</span></div><div class="status" id="status">🔴 ist am Zug</div><div class="board" id="board"></div><div class="divider"></div><div class="score"><div>🔴 Rot<strong id="redScore">0</strong></div><div>Unentschieden<strong id="drawScore">0</strong></div><div>🟡 Gelb<strong id="yellowScore">0</strong></div></div><div class="actions" style="margin-top:14px"><button class="button" id="rematch">Neue Runde</button><button class="button secondary" id="leave">Raum verlassen</button></div><p class="small" id="roomInfo"></p></div>
-<p class="footer">Kein Konto nötig. Die Spielverbindung läuft direkt zwischen den Geräten.</p>
-<footer class="history">
-  <!-- Neue Versionen oben ergänzen. Nur die aktuelle Version standardmäßig öffnen. -->
-  <details open>
-    <summary>Versionsverlauf <span class="badge">Version 1.0.0</span></summary>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#11142b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+<title>Vier Gewinnt Online</title>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><i aria-hidden="true"></i>Vier Gewinnt</div>
+  <button id="full" aria-label="Vollbild" title="Vollbild">⛶</button>
+  <button id="settings" aria-label="Profil und Einstellungen">⚙</button>
+</header>
+<section id="home">
+  <div class="hero">
+    <div><small>DEIN PROFIL</small><h1 id="welcome"></h1><p id="record"></p>
+    <button id="stats">Rangliste & Erfolge →</button></div>
+    <div id="mini" aria-hidden="true"></div>
+  </div>
+  <h2>Wie möchtest du spielen?</h2>
+  <div class="modes">
+    <button id="bot" class="primary"><b>🤖</b>Gegen Bot<span>Vier Stufen · offline</span></button>
+    <button id="local"><b>🎲</b>Zu zweit<span>Auf diesem Gerät</span></button>
+    <button id="private"><b>🔑</b>Privater Raum<span>Einladen & zuschauen</span></button>
+    <button id="random"><b>🌍</b>Schnelles Spiel<span>Online · 20 s pro Zug</span></button>
+  </div>
+  <p class="privacy">Beim schnellen Spiel sehen zufällige Gegner deinen Namen und dein Profilbild. Die Verbindung läuft direkt zwischen Geräten.</p>
+  <button id="daily"><b>🏆</b><span>Aufgabe des Tages<em id="goal"></em></span>›</button>
+</section>
+<section id="setup" hidden>
+  <h1 id="modeTitle"></h1>
+  <label id="difficulty">Bot-Stärke<select id="level"><option>Leicht</option><option selected>Mittel</option><option>Schwer</option><option>Extrem</option></select></label>
+  <label id="second">Name von Spieler 2<input id="other" maxlength="16" placeholder="Spieler 2"></label>
+  <label>Duell<select id="series"><option value="1">Einzelspiel</option><option value="2">Best of 3 · 2 Siege</option><option value="3">Best of 5 · 3 Siege</option></select></label>
+  <label>Zeit pro Zug<select id="limit"><option value="0">Ohne Zeitlimit</option><option value="10">Blitz · 10 Sekunden</option><option value="20">Blitz · 20 Sekunden</option><option value="30">Blitz · 30 Sekunden</option></select></label>
+  <button id="start" class="primary wide">Spiel starten</button>
+  <div id="joinBox"><h2>Bestehendem Raum beitreten</h2>
+    <input id="code" placeholder="Raumcode" maxlength="5" autocomplete="off" aria-label="Raumcode">
+    <div class="row"><button id="join">Mitspielen</button><button id="watch">Zuschauen</button></div>
+  </div>
+</section>
+<section id="play" hidden>
+  <div id="caption"></div>
+  <div id="scores" class="row"></div>
+  <div id="status" role="status"></div>
+  <div id="clock"><div></div></div>
+  <div id="board" aria-label="Spielfeld"></div>
+  <div id="reactions" class="row"></div>
+  <button id="next" class="primary wide" hidden></button>
+</section>
+<div id="notice" role="status"></div>
+<details id="invite" hidden>
+  <summary id="room"></summary>
+  <div class="row"><button id="copy">Link kopieren</button><button id="share">WhatsApp</button></div>
+  <button id="qr" class="wide">QR-Code anzeigen</button><div id="image"></div>
+  <p>Wer den Link oder Code kennt, kann mitspielen oder zuschauen.</p>
+</details>
+<button id="back" class="wide" hidden>Zurück</button>
+<dialog id="panel">
+  <button id="close" aria-label="Schließen">×</button>
+  <section id="prefs"><h2>Dein Profil</h2>
+    <label>Name<input id="name" maxlength="16" placeholder="Spieler 1"></label>
+    <div id="avatars" class="row"></div>
+    <p>Online sehen andere deinen Namen und dein Profilbild.</p>
+    <label>Design<select id="theme"><option value="auto">Wie Gerät</option><option value="dark">Dunkel</option><option value="light">Hell</option><option value="neon">Neon</option><option value="wood">Holz</option><option value="galaxy">Galaxy</option></select></label>
+    <label>Spielfeld<select id="paint"><option>Blau</option><option>Violett</option><option>Türkis</option></select></label>
+    <label>Spielsteine<select id="colors"><option>Rot & Gelb</option><option>Pink & Mint</option><option>Orange & Eis</option></select></label>
+    <label><input id="sound" type="checkbox"> Soundeffekte</label>
+    <label><input id="buzz" type="checkbox"> Vibration, falls unterstützt</label>
+    <button id="save" class="primary wide">Speichern</button>
+  </section>
+  <section id="records"><h2>Deine Bilanz</h2><div id="numbers"></div>
+    <h2>Erfolge</h2><div id="badges"></div>
+    <h2>Rangliste auf diesem Gerät</h2>
+    <p>Gegen Bots und online · 3 Punkte pro Sieg, 1 pro Remis. Gleiche Namen werden zusammengezählt.</p>
+    <ol id="ranking"></ol>
+  </section>
+</dialog>
+<footer>
+  <details open><summary>Versionsverlauf · 2.0.0</summary>
+  <ul>
+    <li>Offline gegen vier Bot-Stärken oder zu zweit am selben Gerät spielen.</li>
+    <li>Best of 3 und 5, Blitzduelle, wechselnder Start und eine tägliche Aufgabe.</li>
+    <li>Neue Gegnersuche, Einladungslinks, QR-Codes, Zuschauer, Emoji-Reaktionen und automatische Wiederverbindung.</li>
+    <li>Profilbilder, persönliche Statistik, lokale Rangliste, Erfolge und freischaltbare Farben.</li>
+    <li>Neue Designs, Vollbild, fallende Steine, markierte Gewinnreihe, Sound und Vibration.</li>
+  </ul></details>
+  <details>
+    <summary>Version 1.0.0</summary>
     <ul>
       <li>Spielt online zu zweit in einem privaten Raum mit fünfstelligem Code. Der Punktestand bleibt über mehrere Runden erhalten.</li>
       <li>Auch Gäste sehen jetzt, ob sie gewonnen, verloren oder unentschieden gespielt haben.</li>
@@ -26,251 +101,13 @@
       <li>Beim Update löscht das Spiel nur noch eigene alte Cache-Versionen.</li>
     </ul>
   </details>
+
 </footer>
 </main>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="engine.js"></script>
+<script src="game.js"></script>
 <script>
-const $=id=>document.getElementById(id);
-const PREFIX="vg4online-";
 const TURN_KEY="e641de1ed12311c8f6df297d641c7ce142ae";
-const TURN_URLS=[
-  "https://outlawdetroit.metered.live/api/v1/turn/credentials?apiKey="+TURN_KEY,
-  "https://openrelayproject.metered.ca/api/v1/turn/credentials?apiKey="+TURN_KEY
-];
-let ICE=[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}];
-// Probiert die URLs der Reihe nach, nimmt die erste, die TURN-Server liefert
-const iceReady=(async()=>{
-  for(const u of TURN_URLS){
-    try{
-      const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),6000);
-      const r=await fetch(u,{signal:ctl.signal}); clearTimeout(t);
-      if(!r.ok) continue;
-      const l=await r.json();
-      if(Array.isArray(l)&&l.length){ ICE=[...ICE,...l]; return; }
-    }catch(e){}
-  }
-})();
-let peer=null, conn=null, host=false, room="", board=Array(42).fill(0), turn=1, over=false;
-let redScore=0, yellowScore=0, drawScore=0, connected=false, joinTimer=null;
-const lobby=$("lobby"), game=$("game");
-function msg(t){$("lobbyMsg").textContent=t}
-function lockLobby(lock){$("create").disabled=lock;$("join").disabled=lock;$("codeInput").disabled=lock}
-function setStatus(t){$("status").textContent=t}
-function send(data){if(conn && conn.open) conn.send(data)}
-function makeCode(){
-  const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let s="";
-  for(let i=0;i<5;i++) s+=a[Math.floor(Math.random()*a.length)];
-  return s;
-}
-$("codeInput").addEventListener("input",e=>{
-  e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5);
-});
-function turnText(){setStatus((turn===(host?1:2)?"Du bist":"Dein Gegner ist")+" am Zug · "+(turn===1?"🔴":"🟡"))}
-function render(){
-  const el=$("board"); el.innerHTML="";
-  for(let r=0;r<6;r++) for(let c=0;c<7;c++){
-    const i=r*7+c, cell=document.createElement("div"), disc=document.createElement("div");
-    cell.className="cell"; disc.className="disc "+(board[i]===1?"red":board[i]===2?"yellow":"empty");
-    cell.append(disc); cell.onclick=()=>playColumn(c); el.append(cell);
-  }
-  $("redScore").textContent=redScore; $("yellowScore").textContent=yellowScore; $("drawScore").textContent=drawScore;
-}
-function hasWon(p){
-  for(let r=0;r<6;r++) for(let c=0;c<7;c++){
-    if(board[r*7+c]!==p) continue;
-    for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){
-      let ok=true;
-      for(let k=1;k<4;k++){
-        const rr=r+dr*k, cc=c+dc*k;
-        if(rr<0||rr>=6||cc<0||cc>=7||board[rr*7+cc]!==p){ok=false;break}
-      }
-      if(ok) return true;
-    }
-  }
-  return false;
-}
-function makeState(){return {type:"state",board:[...board],turn,over,redScore,yellowScore,drawScore}}
-function resultText(){
-  if(!hasWon(turn)) return setStatus("Unentschieden!");
-  setStatus(turn===(host?1:2)?"Du hast gewonnen! 🎉":"Dein Gegner hat gewonnen!");
-}
-function finishMove(){
-  if(hasWon(turn)){
-    over=true;
-    if(turn===1) redScore++; else yellowScore++;
-    resultText();
-  } else if(board.every(Boolean)){
-    over=true; drawScore++; resultText();
-  } else {
-    turn=3-turn; turnText();
-  }
-  render();
-  send(makeState());
-}
-function applyHostMove(col){
-  if(!Number.isInteger(col)||col<0||col>6||over||turn!==2) return;
-  let row=-1;
-  for(let r=5;r>=0;r--) if(board[r*7+col]===0){row=r;break}
-  if(row<0) return;
-  board[row*7+col]=2;
-  finishMove();
-}
-function playColumn(col){
-  if(!connected||over) return;
-  if(host){
-    if(turn!==1) return;
-    let row=-1;
-    for(let r=5;r>=0;r--) if(board[r*7+col]===0){row=r;break}
-    if(row<0) return;
-    board[row*7+col]=1;
-    finishMove();
-  } else {
-    if(turn===2) send({type:"move",col});
-  }
-}
-function receiveState(s){
-  if(!s||s.type!=="state"||!Array.isArray(s.board)||s.board.length!==42) return;
-  board=s.board; turn=s.turn; over=!!s.over;
-  redScore=s.redScore||0; yellowScore=s.yellowScore||0; drawScore=s.drawScore||0;
-  render();
-  if(over) resultText(); else turnText();
-}
-function resetRound(){
-  board=Array(42).fill(0); turn=1; over=false; render(); turnText();
-  send(makeState());
-}
-function showGame(){
-  lobby.classList.add("hide"); game.classList.remove("hide");
-  $("role").textContent="Du: "+(host?"🔴 Rot":"🟡 Gelb");
-  $("roomInfo").textContent="Raumcode: "+room;
-  $("conn").textContent="Verbunden";
-  render(); turnText();
-}
-function discardPeer(){
-  clearTimeout(joinTimer);
-  const old=peer;
-  peer=null; conn=null; connected=false;
-  if(old) {try{old.destroy()}catch(e){}}
-}
-function createPeer(id){
-  discardPeer();
-  peer=new Peer(id,{
-    debug:1,
-    config:{iceServers:ICE}
-  });
-  const current=peer;
-  peer.on("error",e=>{
-    if(peer!==current) return;
-    if(e.type==="unavailable-id"||e.type==="peer-unavailable") return; // werden gezielt behandelt
-    const detail=e.type||e.message||"Unbekannter Fehler";
-    if(e.type==="negotiation-failed") msg("Direkte Verbindung nicht möglich (Netzwerk blockiert). Beide ins gleiche WLAN oder einen TURN-Server eintragen. Seite neu laden und erneut versuchen.");
-    else msg("Verbindungsfehler: "+detail+". Bitte Seite neu laden und erneut versuchen.");
-    if(!connected){$("conn").textContent="Nicht verbunden"; lockLobby(false);}
-  });
-  peer.on("disconnected",()=>{if(peer!==current) return; try{current.reconnect()}catch(e){}});
-  return peer;
-}
-function onConnection(c,asHost){
-  host=asHost;   // Rolle hängt NUR daran, wer die Verbindung angenommen hat
-  conn=c;
-  function disconnect(reason){
-    if(conn!==c) return;
-    const inGame=connected;
-    discardPeer();
-    $("conn").textContent="Getrennt";
-    if(inGame) setStatus(reason+" Zurück über „Raum verlassen“.");
-    else {
-      $("codeShow").classList.add("hide");
-      msg(reason+" Bitte erneut versuchen.");
-      lockLobby(false);
-    }
-  }
-  c.on("open",()=>{
-    if(conn!==c) return;
-    clearTimeout(joinTimer);
-    connected=true; showGame();
-    if(host) send(makeState());
-  });
-  c.on("data",d=>{
-    if(conn!==c||!connected||!d) return;
-    if(d.type==="leave") return disconnect("Dein Gegner hat den Raum verlassen.");
-    if(host){
-      if(d.type==="move") applyHostMove(d.col);
-      if(d.type==="rematch") resetRound();
-    } else {
-      if(d.type==="state") receiveState(d);
-    }
-  });
-  c.on("close",()=>disconnect("Verbindung getrennt."));
-  c.on("error",()=>disconnect("Datenverbindung fehlgeschlagen."));
-}
-function startHost(tries){
-  tries=tries||0;
-  const code=makeCode();
-  const p=createPeer(PREFIX+code);
-  p.on("open",()=>{
-    if(peer!==p) return;
-    room=code;
-    $("codeShow").textContent=code; $("codeShow").classList.remove("hide");
-    msg("Raum erstellt! Teile den Code mit deinem Mitspieler. Warte auf Verbindung…");
-  });
-  p.on("connection",c=>{
-    if(peer!==p||conn){c.close();return}
-    onConnection(c,true);
-  });
-  p.on("error",e=>{
-    if(peer!==p) return;
-    if(e.type==="unavailable-id"){
-      if(tries<5) startHost(tries+1);
-      else {msg("Kein freier Code gefunden. Bitte erneut versuchen."); lockLobby(false);}
-    }
-  });
-}
-$("create").onclick=async()=>{
-  lockLobby(true); msg("Erstelle Raum…"); host=true; connected=false;
-  await iceReady;
-  startHost();
-};
-$("join").onclick=async()=>{
-  const code=$("codeInput").value.trim().toUpperCase();
-  if(code.length!==5){msg("Bitte den 5-stelligen Raumcode eingeben.");return}
-  lockLobby(true);
-  msg("Verbinde mit Raum "+code+"…"); host=false; connected=false; room=code;
-  await iceReady;
-  const p=createPeer();
-  p.on("open",()=>{
-    if(peer!==p) return;
-    const c=p.connect(PREFIX+code,{reliable:true});
-    onConnection(c,false);
-    joinTimer=setTimeout(()=>{
-      if(peer===p&&!connected){
-        discardPeer();
-        msg("Noch keine Verbindung. Prüft den Raumcode und ladet beide die Seite neu. Falls es weiter scheitert, blockiert möglicherweise das Netzwerk die Verbindung.");
-        lockLobby(false);
-      }
-    },15000);
-  });
-  p.on("error",e=>{
-    if(peer!==p) return;
-    if(e.type==="peer-unavailable"){
-      discardPeer();
-      msg("Raum "+code+" nicht gefunden. Code prüfen.");
-      lockLobby(false);
-    }
-  });
-};
-$("rematch").onclick=()=>{
-  if(!connected) return;
-  if(host) resetRound();
-  else {send({type:"rematch"});setStatus("Neue Runde angefragt – warte auf den Host…")}
-};
-$("leave").onclick=()=>{
-  send({type:"leave"});
-  discardPeer(); host=false;
-  board=Array(42).fill(0); turn=1; over=false; redScore=yellowScore=drawScore=0;
-  lockLobby(false); $("codeShow").classList.add("hide"); $("codeInput").value="";
-  game.classList.add("hide"); lobby.classList.remove("hide");
-  msg("Raum verlassen. Du kannst einen neuen Raum erstellen oder einem beitreten.");
-};
-</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script></body></html>
+</script>
+<script src="online.js"></script>
+</body></html>

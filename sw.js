@@ -1,9 +1,9 @@
 // Version bei jeder Änderung hochzählen -> alte Caches werden gelöscht
-const CACHE="vier-gewinnt-v6";
-const FILES=["./","./index.html","./manifest.webmanifest","./icon.svg","./icon-180.png"];
+const CACHE="vier-gewinnt-v7";
+const FILES=["./","./index.html","./engine.js","./game.js","./online.js","./style.css","./manifest.webmanifest","./icon.svg","./icon-180.png"];
 
 self.addEventListener("install",e=>{
-  e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).catch(()=>{}));
+  e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));
   self.skipWaiting();
 });
 
