@@ -71,13 +71,17 @@ function hasWon(p){
   return false;
 }
 function makeState(){return {type:"state",board:[...board],turn,over,redScore,yellowScore,drawScore}}
+function resultText(){
+  if(!hasWon(turn)) return setStatus("Unentschieden!");
+  setStatus(turn===(host?1:2)?"Du hast gewonnen! 🎉":"Dein Gegner hat gewonnen!");
+}
 function finishMove(){
   if(hasWon(turn)){
     over=true;
     if(turn===1) redScore++; else yellowScore++;
-    setStatus(turn===(host?1:2)?"Du hast gewonnen! 🎉":"Dein Gegner hat gewonnen!");
+    resultText();
   } else if(board.every(Boolean)){
-    over=true; drawScore++; setStatus("Unentschieden!");
+    over=true; drawScore++; resultText();
   } else {
     turn=3-turn; turnText();
   }
@@ -110,7 +114,7 @@ function receiveState(s){
   board=s.board; turn=s.turn; over=!!s.over;
   redScore=s.redScore||0; yellowScore=s.yellowScore||0; drawScore=s.drawScore||0;
   render();
-  if(over) setStatus("Runde beendet"); else turnText();
+  if(over) resultText(); else turnText();
 }
 function resetRound(){
   board=Array(42).fill(0); turn=1; over=false; render(); turnText();
@@ -123,61 +127,80 @@ function showGame(){
   $("conn").textContent="Verbunden";
   render(); turnText();
 }
+function discardPeer(){
+  clearTimeout(joinTimer);
+  const old=peer;
+  peer=null; conn=null; connected=false;
+  if(old) {try{old.destroy()}catch(e){}}
+}
 function createPeer(id){
-  if(peer) {try{peer.destroy()}catch(e){}}
+  discardPeer();
   peer=new Peer(id,{
     debug:1,
     config:{iceServers:ICE}
   });
+  const current=peer;
   peer.on("error",e=>{
+    if(peer!==current) return;
     if(e.type==="unavailable-id"||e.type==="peer-unavailable") return; // werden gezielt behandelt
     const detail=e.type||e.message||"Unbekannter Fehler";
     if(e.type==="negotiation-failed") msg("Direkte Verbindung nicht möglich (Netzwerk blockiert). Beide ins gleiche WLAN oder einen TURN-Server eintragen. Seite neu laden und erneut versuchen.");
     else msg("Verbindungsfehler: "+detail+". Bitte Seite neu laden und erneut versuchen.");
     if(!connected){$("conn").textContent="Nicht verbunden"; lockLobby(false);}
   });
-  peer.on("disconnected",()=>{try{peer.reconnect()}catch(e){}});
+  peer.on("disconnected",()=>{if(peer!==current) return; try{current.reconnect()}catch(e){}});
   return peer;
 }
 function onConnection(c,asHost){
   host=asHost;   // Rolle hängt NUR daran, wer die Verbindung angenommen hat
   conn=c;
+  function disconnect(reason){
+    if(conn!==c) return;
+    const inGame=connected;
+    discardPeer();
+    $("conn").textContent="Getrennt";
+    if(inGame) setStatus(reason+" Zurück über „Raum verlassen“.");
+    else {
+      $("codeShow").classList.add("hide");
+      msg(reason+" Bitte erneut versuchen.");
+      lockLobby(false);
+    }
+  }
   c.on("open",()=>{
+    if(conn!==c) return;
     clearTimeout(joinTimer);
     connected=true; showGame();
     if(host) send(makeState());
   });
   c.on("data",d=>{
-    if(!d) return;
+    if(conn!==c||!connected||!d) return;
+    if(d.type==="leave") return disconnect("Dein Gegner hat den Raum verlassen.");
     if(host){
-      if(d.type==="move") applyHostMove(Number(d.col));
+      if(d.type==="move") applyHostMove(d.col);
       if(d.type==="rematch") resetRound();
-      if(d.type==="leave"){ $("conn").textContent="Gegner weg"; setStatus("Dein Gegner hat den Raum verlassen."); }
     } else {
       if(d.type==="state") receiveState(d);
-      if(d.type==="leave"){ $("conn").textContent="Gegner weg"; setStatus("Dein Gegner hat den Raum verlassen."); }
     }
   });
-  c.on("close",()=>{
-    connected=false; $("conn").textContent="Getrennt";
-    setStatus("Verbindung getrennt. Bitte beide die Seite neu laden.");
-  });
-  c.on("error",e=>{msg("Datenverbindung fehlgeschlagen: "+(e.type||"Fehler"));});
+  c.on("close",()=>disconnect("Verbindung getrennt."));
+  c.on("error",()=>disconnect("Datenverbindung fehlgeschlagen."));
 }
 function startHost(tries){
   tries=tries||0;
   const code=makeCode();
   const p=createPeer(PREFIX+code);
   p.on("open",()=>{
+    if(peer!==p) return;
     room=code;
     $("codeShow").textContent=code; $("codeShow").classList.remove("hide");
     msg("Raum erstellt! Teile den Code mit deinem Mitspieler. Warte auf Verbindung…");
   });
   p.on("connection",c=>{
-    if(conn){c.close();return}
+    if(peer!==p||conn){c.close();return}
     onConnection(c,true);
   });
   p.on("error",e=>{
+    if(peer!==p) return;
     if(e.type==="unavailable-id"){
       if(tries<5) startHost(tries+1);
       else {msg("Kein freier Code gefunden. Bitte erneut versuchen."); lockLobby(false);}
@@ -197,33 +220,34 @@ $("join").onclick=async()=>{
   await iceReady;
   const p=createPeer();
   p.on("open",()=>{
+    if(peer!==p) return;
     const c=p.connect(PREFIX+code,{reliable:true});
     onConnection(c,false);
     joinTimer=setTimeout(()=>{
-      if(!connected){
+      if(peer===p&&!connected){
+        discardPeer();
         msg("Noch keine Verbindung. Prüft den Raumcode und ladet beide die Seite neu. Falls es weiter scheitert, blockiert möglicherweise das Netzwerk die Verbindung.");
         lockLobby(false);
       }
     },15000);
   });
   p.on("error",e=>{
+    if(peer!==p) return;
     if(e.type==="peer-unavailable"){
-      clearTimeout(joinTimer);
+      discardPeer();
       msg("Raum "+code+" nicht gefunden. Code prüfen.");
       lockLobby(false);
     }
   });
 };
 $("rematch").onclick=()=>{
+  if(!connected) return;
   if(host) resetRound();
   else {send({type:"rematch"});setStatus("Neue Runde angefragt – warte auf den Host…")}
 };
 $("leave").onclick=()=>{
   send({type:"leave"});
-  if(conn) conn.close();
-  if(peer) peer.destroy();
-  clearTimeout(joinTimer);
-  conn=null; peer=null; connected=false; host=false;
+  discardPeer(); host=false;
   board=Array(42).fill(0); turn=1; over=false; redScore=yellowScore=drawScore=0;
   lockLobby(false); $("codeShow").classList.add("hide"); $("codeInput").value="";
   game.classList.add("hide"); lobby.classList.remove("hide");
