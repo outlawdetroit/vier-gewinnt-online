@@ -1,5 +1,5 @@
 // Version bei jeder Änderung hochzählen -> alte Caches werden gelöscht
-const CACHE="vier-gewinnt-v8";
+const CACHE="vier-gewinnt-v9";
 const FILES=["./","./index.html","./engine.js","./account-config.js","./account.js","./game.js","./online.js","./style.css","./manifest.webmanifest","./icon.svg","./icon-180.png"];
 
 self.addEventListener("install",e=>{

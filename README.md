@@ -22,7 +22,6 @@ Die Weltrangliste zeigt die ersten 100 freiwillig öffentlichen Profile. Nur Onl
 - Wähle eine Spalte, um einen Stein zu setzen. Vier in einer Reihe gewinnen, auch diagonal. Ein Punkt markiert den letzten Zug.
 - Best of 3 endet nach zwei Siegen, Best of 5 nach drei. Remis zählen bei der Siegzahl nicht mit. Der Startspieler wechselt nach jeder Runde.
 - Im Blitzmodus verliert, wer die Zeit überschreitet. Bei Netzunterbrechung pausiert die Uhr, sobald der Gastgeber den Verbindungsverlust erkennt.
-- Die Tagesaufgabe wechselt um 00:00 UTC. Sie zählt als geschafft, sobald du den Tagesbot in einer Runde mit 20 Sekunden pro Zug besiegt hast.
 
 ## Online
 

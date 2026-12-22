@@ -4,9 +4,8 @@ const show=(id,on=true)=>$(id).hidden=!on;
 const say=t=>$("notice").textContent=t;
 const make=(tag,t="")=>{const el=document.createElement(tag);el.textContent=t;return el};
 const icons=["🦊","🐯","🐼","🐙","🐸","🐧"];
-const levels=[...$("level").options].map(o=>o.text);
 const data={name:"Spieler 1",avatar:0,theme:"auto",paint:0,colors:0,sound:true,buzz:false,
-  wins:0,loss:0,draw:0,streak:0,best:0,points:{},daily:"",expert:false,fast:false};
+  wins:0,loss:0,draw:0,streak:0,best:0,points:{},expert:false,fast:false};
 const defaults=JSON.stringify(data);
 let accountData=null,profileKey="vg2",playingTag=null;
 function readProfile(){
@@ -20,8 +19,6 @@ function save(){
   try{localStorage.setItem(profileKey,JSON.stringify(data))}catch{say("Speichern auf diesem Gerät nicht möglich.")}
 }
 const profile=()=>accountData?icons[accountData.avatar]+" "+accountData.name:icons[data.avatar]+" "+data.name;
-const day=()=>new Date().toISOString().slice(0,10);
-const todayLevel=()=>1+Math.floor(Date.now()/86400000)%3;
 const light=matchMedia("(prefers-color-scheme: light)");
 function style(){
   const root=document.documentElement;
@@ -32,7 +29,6 @@ function style(){
   $("welcome").textContent=profile();
   $("record").textContent=data.wins+" Siege · "+data.streak+" in Folge";
   window.paintAccount?.();
-  $("goal").textContent=(data.daily===day()?"✓ Geschafft · ":"")+"Besiege den Bot auf "+levels[todayLevel()]+" · 20 s";
 }
 light.onchange=style;
 style();
@@ -81,7 +77,7 @@ $("save").onclick=()=>{
 $("close").onclick=()=>$("panel").close();
 $("stats").onclick=()=>{
   $("numbers").textContent="Auf diesem Gerät · "+data.wins+" Siege · "+data.draw+" Remis · "+data.loss+" Niederlagen\nBeste Siegesserie: "+data.best;
-  $("badges").textContent=[[data.wins,"Erster Sieg · Violett und Pink & Mint"],[data.wins>=3,"Drei Siege · Türkis und Orange & Eis"],[data.best>=3,"Dreier-Serie"],[data.expert,"Extrem-Bot besiegt"],[data.fast,"Blitzsieg"],[data.daily,"Tagesaufgabe geschafft"]].map(([ok,t])=>(ok?"🏅 ":"🔒 ")+t).join("\n");
+  $("badges").textContent=[[data.wins,"Erster Sieg · Violett und Pink & Mint"],[data.wins>=3,"Drei Siege · Türkis und Orange & Eis"],[data.best>=3,"Dreier-Serie"],[data.expert,"Extrem-Bot besiegt"],[data.fast,"Blitzsieg"]].map(([ok,t])=>(ok?"🏅 ":"🔒 ")+t).join("\n");
   const list=Object.entries(data.points).sort((a,b)=>b[1]-a[1]);
   $("ranking").replaceChildren(...list.map(([name,pts])=>make("li",(name==="@"?profile():name.slice(1))+" · "+pts+" P.")));
   if(!list.length) $("ranking").textContent="Spiele deine erste Runde!";
@@ -108,7 +104,7 @@ function effects(won){
     o.connect(v).connect(audio.destination);o.start(t);o.stop(t+.16);
   });
 }
-let mode="",game=null,side=1,active=false,botTimer,deadline=0,recorded="",dailyDate="";
+let mode="",game=null,side=1,active=false,botTimer,deadline=0,recorded="";
 function screen(id){
   for(const part of ["home","setup","play"]) show(part,id===part);
   show("back",id!=="home");
@@ -126,20 +122,19 @@ $("start").onclick=()=>{
   if(mode==="private") return online("host");
   begin(mode==="bot"?"🤖 "+$("level").value:$("other").value.trim()||"Spieler 2");
 };
-$("daily").onclick=()=>{mode="daily";dailyDate=day();begin("🤖 "+levels[todayLevel()])};
 $("back").onclick=()=>{
   if(game&&active&&game.result===null&&game.last>=0&&side!==0&&!confirm("Laufende Runde verlassen?")) return;
   stopOnline();clearTimeout(botTimer);game=null;active=false;side=1;mode="";
   history.replaceState(null,"",location.pathname);style();screen("home");
 };
-const isBot=()=>mode==="bot"||mode==="daily";
+const isBot=()=>mode==="bot";
 const net=()=>mode==="private"||mode==="random";
 function begin(other){
-  const daily=mode==="daily",quick=mode==="random";
+  const quick=mode==="random";
   playingTag=net()?session.myTag:accountData?.tag;
   side=1;active=true;
-  game={names:[profile(),other],target:daily||quick?1:+$("series").value,
-    time:daily||quick?20:+$("limit").value,level:daily?todayLevel():$("level").selectedIndex,
+  game={names:[profile(),other],target:quick?1:+$("series").value,
+    time:quick?20:+$("limit").value,level:$("level").selectedIndex,
     score:[0,0],draw:0,starter:2,round:0,id:crypto.randomUUID()};
   screen("play");round();
 }
@@ -164,7 +159,6 @@ function record(){
     data.wins++;data.streak++;data.best=Math.max(data.best,data.streak);
     if(isBot()&&g.level===3) data.expert=true;
     if(g.time) data.fast=true;
-    if(mode==="daily") data.daily=dailyDate;
   }else{
     data.streak=0;
     if(g.result) data.loss++;else data.draw++;
