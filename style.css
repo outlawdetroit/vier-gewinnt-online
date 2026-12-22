@@ -8,7 +8,7 @@
 body{margin:0;background:radial-gradient(ellipse at 50% 0%,#7477ff20,transparent 65%),var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;min-height:100vh}
 [data-theme=galaxy] body{background:radial-gradient(1px 1px at 12px 31px,white,transparent) 0 0/54px 49px,radial-gradient(ellipse at 25% 30%,#622082,transparent 55%),var(--bg)}
 main{max-width:560px;margin:auto;padding:var(--pad) var(--pad) 44px}
-header,.row,.brand,#daily,.hero,#scores>div{display:flex;align-items:center;gap:8px}
+header,.row,.brand,.hero,#scores>div{display:flex;align-items:center;gap:8px}
 header{margin-bottom:20px}
 .brand{font-size:21px;letter-spacing:-.7px;font-weight:850;margin-right:auto}
 .brand i{width:13px;height:13px;background:var(--one);box-shadow:15px 0 var(--two),0 15px var(--two),15px 15px var(--one);border-radius:50%;margin:0 20px 15px 0}
@@ -31,14 +31,11 @@ p,em,footer,#caption,label{color:var(--muted);font-size:14px;font-style:normal}
 #mini{position:absolute;right:-7%;top:16%;width:43%;background:#8890ff;transform:rotate(15deg);border-radius:16px;box-shadow:0 9px #2c308d;display:grid;grid-template-columns:repeat(5,1fr);padding:9px;gap:5px;z-index:-1}
 #mini i,#board i,#scores i{display:block;aspect-ratio:1;border-radius:50%;background:#242754;box-shadow:inset 0 3px 4px #0005}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.modes button,#daily{text-align:left;padding:clamp(12px,3vw,18px);font-size:16px;line-height:1.2;border-radius:19px}
+.modes button{text-align:left;padding:clamp(12px,3vw,18px);font-size:16px;line-height:1.2;border-radius:19px}
 b{display:block;font-size:28px;margin-bottom:10px}
 .modes span,em{display:block;margin-top:6px;font-size:12px;font-weight:500;line-height:1.4}
 .modes button:not(.primary) span{color:var(--muted)}
-#daily{width:100%;margin-top:10px;gap:15px}
-#daily b{margin:0}
-#daily span{flex:1}
-footer{margin-top:24px;font-size:13px;border-top:1px solid var(--edge)}
+footer{margin-top:24px;text-align:center;font-size:12px}
 summary{padding:12px 0}
 ul,ol{padding-left:22px;margin-top:0}
 li{margin-bottom:7px}
@@ -86,3 +83,16 @@ dialog h2:first-child{margin-top:8px}
 #status{margin-bottom:8px}
 #clock{position:relative}
 #seconds{font-variant-numeric:tabular-nums}
+
+#dismiss{float:right;min-height:36px;padding:2px 12px;font-size:22px}
+#accountTitle{margin:4px 0 16px}
+#summary{padding:16px;background:linear-gradient(130deg,#363487,#5559dd);border-radius:18px;color:white;white-space:pre-line;font-size:14px;line-height:1.75}
+#cloud nav button{padding:9px 3px;font-size:14px}
+#cloud nav button[aria-pressed=true]{background:var(--accent);color:white}
+#cloud section,#feedback,#past,#contacts{overflow-wrap:anywhere}
+#cloud p{margin:12px 0}
+#feedback{font-weight:600;color:var(--ink)}
+#contacts article{padding:14px 0;border-bottom:1px solid var(--edge)}
+#contacts button{font-size:13px;margin:6px 6px 0 0;padding:8px}
+#friendForm input{flex:2;margin:0}
+#past li,#leaders li{font-size:14px;margin:10px 0}

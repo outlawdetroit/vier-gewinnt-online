@@ -1,0 +1,41 @@
+const {PGlite}=require(process.env.PG_TEST_LIB||"@electric-sql/pglite");
+const assert=require("node:assert/strict");
+(async()=>{
+ const db=new PGlite(),a=crypto.randomUUID(),b=crypto.randomUUID(),c=crypto.randomUUID();
+ await db.exec(`create role anon;create role authenticated;create schema auth;
+ create table auth.users(id uuid primary key);
+ insert into auth.users values ('${a}'),('${b}'),('${c}');
+ create function auth.uid() returns uuid language sql as $$select current_setting('app.uid')::uuid$$;`);
+ await db.exec(require('node:fs').readFileSync('account.sql','utf8'));
+ await db.exec("set role authenticated");
+ async function rpc(id,action='load',payload={}){
+  await db.query("select set_config('app.uid',$1,false)",[id]);
+  return (await db.query("select public.vg_account($1,$2) as v",[action,JSON.stringify(payload)])).rows[0].v;
+ }
+ const profile=(id,name,listed=false)=>rpc(id,'profile',{name,listed,avatar:2});
+ const x=await profile(a,"Alex",true),y=await profile(b,"Ben");
+ await profile(c,"Chris");
+ await assert.rejects(profile(c,"alex"));
+ await assert.rejects(db.query('select * from vg.players'));
+ await rpc(a,"request",{name:"Ben"});
+ await rpc(a,"accept",{tag:y.tag});
+ assert.equal((await rpc(b)).friends[0].state,'in');
+ await rpc(b,"accept",{tag:x.tag});
+ await rpc(a,"invite",{tag:y.tag,room:"ABCDE"});
+ assert.equal((await rpc(b)).friends[0].room,"ABCDE");
+ assert.equal((await rpc(c)).friends.length,0);
+ const d={match:crypto.randomUUID(),round:1,kind:"private",score:1,opponent:y.tag};
+ await rpc(a,"report",d);await rpc(a,"report",d);
+ assert.equal((await rpc(a)).wins,1);
+ assert.equal((await rpc(a)).leaders.length,0);
+ await rpc(b,"report",{...d,score:-1,opponent:x.tag});
+ assert.equal((await rpc(b)).leaders.length,1);
+ assert.equal((await rpc(a)).leaders[0].points,3);
+ await rpc(a,'report',{...d,round:2,kind:'bot'});
+ assert.equal((await rpc(a)).best,2);
+ assert.equal((await rpc(a)).leaders[0].points,3);
+ await rpc(a,'remove',{tag:y.tag});assert.equal((await rpc(b)).friends.length,0);
+ await db.exec("set role anon");
+ await assert.rejects(rpc(a));
+ await db.close();console.log('PASS accounts, isolation, rankings, friends, invitations, streaks');
+})().catch(e=>{console.error(e.message,e.where);process.exitCode=1});

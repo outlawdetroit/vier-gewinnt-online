@@ -34,14 +34,14 @@ const handlers={},deleted=[];
 const cache={match:async key=>key==="./index.html"?"HTML":undefined};
 vm.runInNewContext(fs.readFileSync("sw.js","utf8"),{
   self:{registration:{scope:"https://example.org/game/"},clients:{claim(){}},addEventListener:(k,f)=>handlers[k]=f},
-  caches:{open:async()=>cache,keys:async()=>["vier-gewinnt-v6","vier-gewinnt-v7","andere-app"],delete:k=>deleted.push(k)},
+  caches:{open:async()=>cache,keys:async()=>["vier-gewinnt-v9","vier-gewinnt-v10","andere-app"],delete:k=>deleted.push(k)},
   URL,Response,fetch:async()=>{throw Error("offline")}
 });
 (async()=>{
   let pending;
   handlers.activate({waitUntil:p=>pending=p});
   await pending;
-  assert.deepEqual(deleted,["vier-gewinnt-v6"]);
+  assert.deepEqual(deleted,["vier-gewinnt-v9"]);
   function offline(path,mode){
     let result;
     handlers.fetch({request:{method:"GET",url:"https://example.org/"+path,mode},respondWith:p=>result=p});
@@ -52,3 +52,8 @@ vm.runInNewContext(fs.readFileSync("sw.js","utf8"),{
   assert.equal((await offline("game/icon.svg","cors")).type,"error");
   console.log("OK: Bot-Stufen, Spielzüge, Gewinnlinien, Cache und Offline-Fallback");
 })().catch(e=>{console.error(e);process.exitCode=1});
+
+const html=fs.readFileSync("index.html","utf8");
+const latest=fs.readFileSync("CHANGELOG.md","utf8").match(/^## (\d+\.\d+\.\d+)/m)[1];
+assert.ok(html.includes("<footer>Version "+latest+"</footer>"));
+assert.ok(!html.includes("Versionsverlauf"));

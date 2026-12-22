@@ -35,6 +35,7 @@ function code5(){
 }
 function stopOnline(){
   const s=session;
+  if(s?.challenge) window.cancelChallenge?.(s.code);
   session=null;
   if(s){
     clearInterval(s.tick);
@@ -67,7 +68,7 @@ function invite(code){
   };
 }
 function packet(){
-  return {type:"state",game,active,left:Math.max(0,deadline-Date.now())};
+  return {type:"state",hostTag:session.myTag,game,active,left:Math.max(0,deadline-Date.now())};
 }
 function broadcast(){
   if(!session||!game||side!==1) return;
@@ -118,7 +119,10 @@ function bindPlayer(s,c){
     }else if(d.type==="reject") fail("Raum belegt oder nicht verfügbar.");
     else if(d.type==="state"&&validState(d.game)){
       const drop=game&&game.round===d.game.round&&game.last!==d.game.last;
-      if(!game) screen("play");
+      if(!game){
+        s.otherTag=d.hostTag;playingTag=s.myTag;
+        screen("play");
+      }
       game=d.game;active=!!d.active;deadline=Date.now()+Math.max(0,Math.min(30000,Number(d.left)||0));
       say(active?"":"Warte auf Wiederverbindung …");render(drop);
     }
@@ -140,9 +144,10 @@ function accept(s,c){
       if(game) c.send(packet());
       return;
     }
-    if(typeof m.key!=="string"||!m.key||typeof m.name!=="string"||(s.key&&s.key!==m.key)||s.conn?.open){
+    if((s.challenge&&m.tag!==s.challenge)||typeof m.key!=="string"||!m.key||typeof m.name!=="string"||(s.key&&s.key!==m.key)||s.conn?.open){
       c.send({type:"reject"});setTimeout(()=>c.close(),500);return;
     }
+    if(!game) s.otherTag=m.tag;
     s.key=m.key;bindPlayer(s,c);
     if(!game){
       $("invite").open=false;
@@ -155,7 +160,7 @@ function accept(s,c){
 }
 function dial(s){
   if(session!==s||s.host||s.conn||s.pending||!s.peer.open) return;
-  const c=s.peer.connect(prefix+s.code,{reliable:true,metadata:{key:s.key,name:profile(),watch:side===0}});
+  const c=s.peer.connect(prefix+s.code,{reliable:true,metadata:{tag:s.myTag,key:s.key,name:profile(),watch:side===0}});
   if(!c) return;
   s.pending=c;s.attempt=Date.now();
   c.on("error",()=>{if(s.pending===c) s.pending=null});
@@ -196,13 +201,13 @@ function onlineAgain(s){
   if(session!==s) return;
   stopOnline();online("random");
 }
-async function online(role){
+async function online(role,challenge=null){
   const host=role==="host"||role==="random";
   const code=host?code5():$("code").value.trim().toUpperCase();
   if(!/^[A-Z0-9]{5}$/.test(code)) return say("Bitte fünf Buchstaben oder Ziffern eingeben.");
   mode=role==="random"?"random":"private";side=host?1:role==="watch"?0:2;
   screen("waiting");say("Verbindung wird aufgebaut …");
-  const s=session={host,code,key:host?null:crypto.randomUUID(),views:new Set(),retry:0};
+  const s=session={host,code,challenge,myTag:accountData?.tag,key:host?null:crypto.randomUUID(),views:new Set(),retry:0};
   try{
     await Promise.all([library("https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"),iceReady()]);
     if(session!==s) return;
@@ -212,7 +217,7 @@ async function online(role){
       if(session!==s||s.started) return;
       s.started=true;
       if(role==="random"){say("Suche Gegner für ein 20-Sekunden-Blitzspiel …");match(s)}
-      else if(host){say("Warte auf Mitspieler …");invite(code)}
+      else if(host){say("Warte auf Mitspieler …");invite(code);if(challenge) window.challengeFriend?.(challenge,code)}
       else dial(s);
     });
     p.on("error",e=>{

@@ -1,3 +1,3 @@
 # Versionsverlauf
 
-Bei jedem Spielupdate den Versionsverlauf unten in `index.html` auf Deutsch ergänzen. Beschreibe kurz, was sich für die Spieler geändert hat. Nutze für jede neue Version einen eigenen aufklappbaren Eintrag, neueste Version zuerst. Nur der aktuelle Eintrag ist standardmäßig geöffnet. Erhalte frühere Einträge und beachte ausdrücklich vorgegebene Versionsnummern.
+Bei jedem Spielupdate die Änderungen auf Deutsch in `CHANGELOG.md` ergänzen. Neue Versionen stehen oben. Frühere Einträge bleiben erhalten. Im Footer von `index.html` nur die aktuelle Versionsnummer anzeigen, ohne Änderungsnotizen oder Link zum Verlauf. Beachte ausdrücklich vorgegebene Versionsnummern.
