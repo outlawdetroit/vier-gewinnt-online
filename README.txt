@@ -1,2 +1,2 @@
-TURN: In index.html stehen oben TURN_KEY und TURN_URLS. Die App probiert die URLs der Reihe nach.
-Beim Key-Wechsel nur TURN_KEY austauschen.
+TURN: TURN_KEY steht in index.html. TURN_URLS und der Verbindungsaufbau stehen in online.js.
+Nur für öffentliche Browser-Clients geeignete Konfiguration verwenden. Keine privaten Server-Schlüssel eintragen.
